@@ -28,24 +28,24 @@ scoping conversation when each step is reached.
 
 ## Steps & Status
 
-| #   | Step                                                                                                                                                                           | Status         |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
-| 1   | Scaffold solution-level structure (folder layout, `Directory.Build.props`, slnx cleanup)                                                                                       | ✅ Completed   |
-| 2   | Docker Compose skeleton (RabbitMQ broker, service placeholders)                                                                                                                | ✅ Completed   |
-| 3   | CI skeleton (GitHub Actions build/test workflow)                                                                                                                               | ✅ Completed   |
-| 4   | Author missing skill docs (`ddd`, `onion-architecture`, `cqrs`)                                                                                                                | ✅ Completed   |
-| 5   | Scaffold and implement Catalog service (Domain/Application/Infrastructure/API, EF Core + SQLite, MediatR CQRS, FluentValidation, OutputCache, Serilog, OpenTelemetry, OpenAPI) | ✅ Completed   |
-| 6   | Add Catalog tests (xUnit unit, integration via WebApplicationFactory, architecture tests)                                                                                      | ✅ Completed   |
-| 7   | Scaffold Cart service                                                                                                                                                          | ✅ Completed   |
-| 8   | Scaffold Inventory service (optimistic concurrency; Dapper candidate)                                                                                                          | ⏳ Pending     |
-| 9   | Scaffold Order service (aggregates, CQRS, domain events, Outbox)                                                                                                               | ⏳ Pending     |
-| 10  | Scaffold Payment service (saga, idempotency, external-service simulation)                                                                                                      | ⏳ Pending     |
-| 11  | Scaffold Shipping/Delivery service (async workflows, state machines)                                                                                                           | ⏳ Pending     |
-| 12  | Scaffold Notification service (async consumers, retries)                                                                                                                       | ⏳ Pending     |
-| 13  | Scaffold Search service (read models, denormalization; plain-handler CQRS candidate)                                                                                           | ⏳ Pending     |
-| 14  | Scaffold Client (Blazor Web App)                                                                                                                                               | ⏳ Pending     |
-| 15  | Wire cross-service async messaging (Wolverine + broker + Outbox consistently)                                                                                                  | ⏳ Pending     |
-| 16  | Add end-to-end observability (Serilog correlation/trace IDs, OpenTelemetry tracing)                                                                                            | ⏳ Pending     |
+| #   | Step                                                                                                                                                                           | Status       |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| 1   | Scaffold solution-level structure (folder layout, `Directory.Build.props`, slnx cleanup)                                                                                       | ✅ Completed |
+| 2   | Docker Compose skeleton (RabbitMQ broker, service placeholders)                                                                                                                | ✅ Completed |
+| 3   | CI skeleton (GitHub Actions build/test workflow)                                                                                                                               | ✅ Completed |
+| 4   | Author missing skill docs (`ddd`, `onion-architecture`, `cqrs`)                                                                                                                | ✅ Completed |
+| 5   | Scaffold and implement Catalog service (Domain/Application/Infrastructure/API, EF Core + SQLite, MediatR CQRS, FluentValidation, OutputCache, Serilog, OpenTelemetry, OpenAPI) | ✅ Completed |
+| 6   | Add Catalog tests (xUnit unit, integration via WebApplicationFactory, architecture tests)                                                                                      | ✅ Completed |
+| 7   | Scaffold Cart service                                                                                                                                                          | ✅ Completed |
+| 8   | Scaffold Inventory service (optimistic concurrency; Dapper candidate)                                                                                                          | ✅ Completed |
+| 9   | Scaffold Order service (aggregates, CQRS, domain events, Outbox)                                                                                                               | ⏳ Pending   |
+| 10  | Scaffold Payment service (saga, idempotency, external-service simulation)                                                                                                      | ⏳ Pending   |
+| 11  | Scaffold Shipping/Delivery service (async workflows, state machines)                                                                                                           | ⏳ Pending   |
+| 12  | Scaffold Notification service (async consumers, retries)                                                                                                                       | ⏳ Pending   |
+| 13  | Scaffold Search service (read models, denormalization; plain-handler CQRS candidate)                                                                                           | ⏳ Pending   |
+| 14  | Scaffold Client (Blazor Web App)                                                                                                                                               | ⏳ Pending   |
+| 15  | Wire cross-service async messaging (Wolverine + broker + Outbox consistently)                                                                                                  | ⏳ Pending   |
+| 16  | Add end-to-end observability (Serilog correlation/trace IDs, OpenTelemetry tracing)                                                                                            | ⏳ Pending   |
 
 ## Open Questions
 
