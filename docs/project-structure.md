@@ -45,17 +45,17 @@ Each bounded context is intended to become its own service/project following Cle
 
 ## Planned services
 
-| Service | Responsibility |
-| --- | --- |
-| Client | Blazor Web App UI |
-| Catalog | Products, categories, descriptions (DDD, caching) |
-| Cart | Shopping carts (state management, expiration) |
-| Payment | Payment authorization/refunds (saga, idempotency) |
-| Order | Order lifecycle (aggregates, CQRS, events) |
-| Inventory | Stock/reservation (concurrency, optimistic locking) |
+| Service           | Responsibility                                       |
+| ----------------- | ---------------------------------------------------- |
+| Client            | Blazor Web App UI                                    |
+| Catalog           | Products, categories, descriptions (DDD, caching)    |
+| Cart              | Shopping carts (state management, expiration)        |
+| Payment           | Payment authorization/refunds (saga, idempotency)    |
+| Order             | Order lifecycle (aggregates, CQRS, events)           |
+| Inventory         | Stock/reservation (concurrency, optimistic locking)  |
 | Shipping/Delivery | Shipment lifecycle (async workflows, state machines) |
-| Notification | Email/SMS/push (async consumers, retries) |
-| Search | Product search (read models, denormalization) |
+| Notification      | Email/SMS/push (async consumers, retries)            |
+| Search            | Product search (read models, denormalization)        |
 
 ## Cross-cutting conventions
 

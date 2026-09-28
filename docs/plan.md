@@ -1,0 +1,56 @@
+# Implementation Plan — eCommerce Platform High-Level Roadmap
+
+> Mirrors the active tracked plan (see plan tool state). Kept here so progress/status is visible in the repo itself,
+> not just in the IDE's plan pane. Update the "Steps & Status" table as steps complete.
+
+## Understanding
+
+Build out a learning-focused distributed e-commerce platform (per [seed.md](seed.md) and [../AGENTS.md](../AGENTS.md))
+from the original bare scaffold (single default WebAPI project) into a monorepo of independently runnable
+microservices, starting with solution-level scaffolding, then Catalog as the first fully-implemented service,
+followed by the remaining services at a lighter/roadmap level.
+
+## Assumptions
+
+- Each service follows Clean/Onion layering: Domain / Application / Infrastructure / API projects, mirroring
+  conventions established with Catalog.
+- No auth/authz per guidelines. SQLite for persistence initially. Wolverine for messaging (RabbitMQ broker),
+  MediatR for CQRS (except one service using plain handlers, per `AGENTS.md` — to be decided).
+- Docker Compose and CI are set up early but kept minimal.
+- `.claude/skills` entries for DDD, Onion architecture, and CQRS are authored up front (done — step 4).
+
+## Approach
+
+Work top-down: repo-wide scaffolding first (solution structure, Docker/CI skeleton, skill docs), then fully build the
+**Catalog** service end-to-end as the reference implementation, then scaffold remaining services (Cart, Inventory,
+Order, Payment, Shipping, Notification, Search, Client) at roadmap granularity, deferring deep design decisions to a
+scoping conversation when each step is reached.
+
+## Steps & Status
+
+| #   | Step                                                                                                                                                                           | Status         |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
+| 1   | Scaffold solution-level structure (folder layout, `Directory.Build.props`, slnx cleanup)                                                                                       | ✅ Completed   |
+| 2   | Docker Compose skeleton (RabbitMQ broker, service placeholders)                                                                                                                | ✅ Completed   |
+| 3   | CI skeleton (GitHub Actions build/test workflow)                                                                                                                               | ✅ Completed   |
+| 4   | Author missing skill docs (`ddd`, `onion-architecture`, `cqrs`)                                                                                                                | ✅ Completed   |
+| 5   | Scaffold and implement Catalog service (Domain/Application/Infrastructure/API, EF Core + SQLite, MediatR CQRS, FluentValidation, OutputCache, Serilog, OpenTelemetry, OpenAPI) | ✅ Completed   |
+| 6   | Add Catalog tests (xUnit unit, integration via WebApplicationFactory, architecture tests)                                                                                      | ✅ Completed   |
+| 7   | Scaffold Cart service                                                                                                                                                          | ✅ Completed   |
+| 8   | Scaffold Inventory service (optimistic concurrency; Dapper candidate)                                                                                                          | ⏳ Pending     |
+| 9   | Scaffold Order service (aggregates, CQRS, domain events, Outbox)                                                                                                               | ⏳ Pending     |
+| 10  | Scaffold Payment service (saga, idempotency, external-service simulation)                                                                                                      | ⏳ Pending     |
+| 11  | Scaffold Shipping/Delivery service (async workflows, state machines)                                                                                                           | ⏳ Pending     |
+| 12  | Scaffold Notification service (async consumers, retries)                                                                                                                       | ⏳ Pending     |
+| 13  | Scaffold Search service (read models, denormalization; plain-handler CQRS candidate)                                                                                           | ⏳ Pending     |
+| 14  | Scaffold Client (Blazor Web App)                                                                                                                                               | ⏳ Pending     |
+| 15  | Wire cross-service async messaging (Wolverine + broker + Outbox consistently)                                                                                                  | ⏳ Pending     |
+| 16  | Add end-to-end observability (Serilog correlation/trace IDs, OpenTelemetry tracing)                                                                                            | ⏳ Pending     |
+
+## Open Questions
+
+- Message broker for Wolverine: RabbitMQ selected in Docker Compose skeleton (step 2); confirm this is final.
+- Which service uses Dapper vs EF Core, and which uses plain handlers vs MediatR — not yet assigned (candidates:
+  Inventory for Dapper, Search for plain handlers).
+- Fate of a future default/sample project — none currently exists; the original template project was removed in
+  step 1.
