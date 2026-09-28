@@ -19,5 +19,13 @@
     <Project Path="src/Services/Cart/Cart.Tests.Integration/Cart.Tests.Integration.csproj" />
     <Project Path="src/Services/Cart/Cart.Tests.Unit/Cart.Tests.Unit.csproj" />
   </Folder>
+  <Folder Name="/src/Services/Inventory/">
+    <Project Path="src/Services/Inventory/Inventory.Api/Inventory.Api.csproj" />
+    <Project Path="src/Services/Inventory/Inventory.Application/Inventory.Application.csproj" />
+    <Project Path="src/Services/Inventory/Inventory.Domain/Inventory.Domain.csproj" />
+    <Project Path="src/Services/Inventory/Inventory.Infrastructure/Inventory.Infrastructure.csproj" />
+    <Project Path="src/Services/Inventory/Inventory.Tests.Unit/Inventory.Tests.Unit.csproj" />
+    <Project Path="src/Services/Inventory/Inventory.Tests.Architecture/Inventory.Tests.Architecture.csproj" />
+  </Folder>
 </Solution>
 
