@@ -27,5 +27,13 @@
     <Project Path="src/Services/Inventory/Inventory.Tests.Unit/Inventory.Tests.Unit.csproj" />
     <Project Path="src/Services/Inventory/Inventory.Tests.Architecture/Inventory.Tests.Architecture.csproj" />
   </Folder>
+  <Folder Name="/src/Services/Order/">
+    <Project Path="src/Services/Order/Order.Api/Order.Api.csproj" />
+    <Project Path="src/Services/Order/Order.Application/Order.Application.csproj" />
+    <Project Path="src/Services/Order/Order.Domain/Order.Domain.csproj" />
+    <Project Path="src/Services/Order/Order.Infrastructure/Order.Infrastructure.csproj" />
+    <Project Path="src/Services/Order/Order.Tests.Unit/Order.Tests.Unit.csproj" />
+    <Project Path="src/Services/Order/Order.Tests.Architecture/Order.Tests.Architecture.csproj" />
+  </Folder>
 </Solution>
 

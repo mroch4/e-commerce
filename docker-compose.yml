@@ -40,6 +40,18 @@ services:
   #   networks:
   #     - ecommerce
 
+  # order-api:
+  #   build:
+  #     context: .
+  #     dockerfile: src/Services/Order/Order.Api/Dockerfile
+  #   container_name: ecommerce-order-api
+  #   ports:
+  #     - "5104:8080"
+  #   volumes:
+  #     - order-data:/data
+  #   networks:
+  #     - ecommerce
+
 networks:
   ecommerce:
     driver: bridge
@@ -47,3 +59,4 @@ networks:
 volumes:
   rabbitmq-data:
   # catalog-data:
+  # order-data:

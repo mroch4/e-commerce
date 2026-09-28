@@ -38,7 +38,7 @@ scoping conversation when each step is reached.
 | 6   | Add Catalog tests (xUnit unit, integration via WebApplicationFactory, architecture tests)                                                                                      | ✅ Completed |
 | 7   | Scaffold Cart service                                                                                                                                                          | ✅ Completed |
 | 8   | Scaffold Inventory service (optimistic concurrency; Dapper candidate)                                                                                                          | ✅ Completed |
-| 9   | Scaffold Order service (aggregates, CQRS, domain events, Outbox)                                                                                                               | ⏳ Pending   |
+| 9   | Scaffold Order service (aggregates, CQRS, domain events, Outbox)                                                                                                               | ✅ Completed |
 | 10  | Scaffold Payment service (saga, idempotency, external-service simulation)                                                                                                      | ⏳ Pending   |
 | 11  | Scaffold Shipping/Delivery service (async workflows, state machines)                                                                                                           | ⏳ Pending   |
 | 12  | Scaffold Notification service (async consumers, retries)                                                                                                                       | ⏳ Pending   |
