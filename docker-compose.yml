@@ -1,0 +1,49 @@
+version: "3.9"
+
+# Minimal Docker Compose skeleton for local development.
+# SQLite is file-based and runs in-process per service (no container needed);
+# a shared volume is provided per service for its .db file so state survives container restarts
+# once services are containerized in a later step.
+#
+# RabbitMQ is the message broker backing Wolverine for async communication between services.
+#
+# Service containers themselves (Catalog, Cart, Order, ...) are added as each service is
+# scaffolded; see docs/seed.md and AGENTS.md for the full service list and conventions.
+
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: ecommerce-rabbitmq
+    ports:
+      - "5672:5672"   # AMQP
+      - "15672:15672" # Management UI (guest/guest)
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks:
+      - ecommerce
+
+  # --- Service placeholders (uncomment/flesh out as each service is scaffolded) ---
+  # catalog-api:
+  #   build:
+  #     context: .
+  #     dockerfile: src/Services/Catalog/Catalog.Api/Dockerfile
+  #   container_name: ecommerce-catalog-api
+  #   ports:
+  #     - "5101:8080"
+  #   volumes:
+  #     - catalog-data:/data
+  #   depends_on:
+  #     - rabbitmq
+  #   networks:
+  #     - ecommerce
+
+networks:
+  ecommerce:
+    driver: bridge
+
+volumes:
+  rabbitmq-data:
+  # catalog-data:
