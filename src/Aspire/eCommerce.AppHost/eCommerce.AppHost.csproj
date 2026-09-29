@@ -18,6 +18,7 @@
     <ProjectReference Include="..\..\Services\Cart\Cart.Api\Cart.Api.csproj" />
     <ProjectReference Include="..\..\Services\Inventory\Inventory.Api\Inventory.Api.csproj" />
     <ProjectReference Include="..\..\Services\Order\Order.Api\Order.Api.csproj" />
+    <ProjectReference Include="..\..\Services\Payment\Payment.Api\Payment.Api.csproj" />
   </ItemGroup>
 
 </Project>

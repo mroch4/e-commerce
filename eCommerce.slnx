@@ -39,5 +39,13 @@
     <Project Path="src/Services/Order/Order.Tests.Unit/Order.Tests.Unit.csproj" />
     <Project Path="src/Services/Order/Order.Tests.Architecture/Order.Tests.Architecture.csproj" />
   </Folder>
+  <Folder Name="/src/Services/Payment/">
+    <Project Path="src/Services/Payment/Payment.Api/Payment.Api.csproj" />
+    <Project Path="src/Services/Payment/Payment.Application/Payment.Application.csproj" />
+    <Project Path="src/Services/Payment/Payment.Domain/Payment.Domain.csproj" />
+    <Project Path="src/Services/Payment/Payment.Infrastructure/Payment.Infrastructure.csproj" />
+    <Project Path="src/Services/Payment/Payment.Tests.Unit/Payment.Tests.Unit.csproj" />
+    <Project Path="src/Services/Payment/Payment.Tests.Architecture/Payment.Tests.Architecture.csproj" />
+  </Folder>
 </Solution>
 

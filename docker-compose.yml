@@ -52,6 +52,20 @@ services:
   #   networks:
   #     - ecommerce
 
+  # payment-api:
+  #   build:
+  #     context: .
+  #     dockerfile: src/Services/Payment/Payment.Api/Dockerfile
+  #   container_name: ecommerce-payment-api
+  #   ports:
+  #     - "5105:8080"
+  #   volumes:
+  #     - payment-data:/data
+  #   depends_on:
+  #     - rabbitmq
+  #   networks:
+  #     - ecommerce
+
 networks:
   ecommerce:
     driver: bridge
@@ -60,3 +74,4 @@ volumes:
   rabbitmq-data:
   # catalog-data:
   # order-data:
+  # payment-data:
