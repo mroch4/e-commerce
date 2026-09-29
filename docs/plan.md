@@ -46,6 +46,7 @@ scoping conversation when each step is reached.
 | 14  | Scaffold Client (Blazor Web App)                                                                                                                                               | ⏳ Pending   |
 | 15  | Wire cross-service async messaging (Wolverine + broker + Outbox consistently)                                                                                                  | ⏳ Pending   |
 | 16  | Add end-to-end observability (Serilog correlation/trace IDs, OpenTelemetry tracing)                                                                                            | ⏳ Pending   |
+| 17  | Add centralized service discovery via .NET Aspire (AppHost + ServiceDefaults for Catalog/Cart/Inventory/Order)                                                                 | ✅ Completed |
 
 ## Open Questions
 
@@ -54,3 +55,6 @@ scoping conversation when each step is reached.
   Inventory for Dapper, Search for plain handlers).
 - Fate of a future default/sample project — none currently exists; the original template project was removed in
   step 1.
+- Aspire AppHost currently runs with `AspireUseCliBundle=false` since the Aspire CLI bundle could not be
+  auto-provisioned in this environment (offline/network-restricted). Revisit once the CLI can be installed
+  (`https://get.aspire.dev`) to regain full dashboard/DCP features.

@@ -19,6 +19,8 @@ builder.Host.UseSerilog((context, services, configuration) => configuration
     .Enrich.WithProperty("Service", "Cart")
     .WriteTo.Console());
 
+builder.AddServiceDefaults();
+
 const string serviceName = "Cart.Api";
 
 builder.Services.AddOpenTelemetry()
@@ -39,6 +41,8 @@ builder.Services.AddCartApplication();
 builder.Services.AddCartInfrastructure(builder.Configuration);
 
 var app = builder.Build();
+
+app.MapDefaultEndpoints();
 
 app.UseSerilogRequestLogging();
 

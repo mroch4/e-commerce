@@ -1,0 +1,23 @@
+<Project Sdk="Aspire.AppHost.Sdk/13.5.4">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Disabled because the Aspire CLI bundle could not be auto-provisioned in this environment
+         (offline/network-restricted), which caused the build to fail with ASPIRE009. This falls
+         back to the classic DCP/dashboard NuGet packages. Revisit once the Aspire CLI is
+         installed (https://get.aspire.dev) to regain full dashboard/CLI features. -->
+    <AspireUseCliBundle>false</AspireUseCliBundle>
+    <UserSecretsId>2abf6416-292c-40cc-840c-9f928a7c5a1d</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Services\Catalog\Catalog.Api\Catalog.Api.csproj" />
+    <ProjectReference Include="..\..\Services\Cart\Cart.Api\Cart.Api.csproj" />
+    <ProjectReference Include="..\..\Services\Inventory\Inventory.Api\Inventory.Api.csproj" />
+    <ProjectReference Include="..\..\Services\Order\Order.Api\Order.Api.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -20,6 +20,8 @@ builder.Host.UseSerilog((context, services, configuration) => configuration
     .Enrich.WithProperty("Service", "Inventory")
     .WriteTo.Console());
 
+builder.AddServiceDefaults();
+
 const string serviceName = "Inventory.Api";
 
 builder.Services.AddOpenTelemetry()
@@ -39,6 +41,8 @@ builder.Services.AddInventoryApplication();
 builder.Services.AddInventoryInfrastructure(builder.Configuration);
 
 var app = builder.Build();
+
+app.MapDefaultEndpoints();
 
 app.UseSerilogRequestLogging();
 

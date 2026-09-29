@@ -21,6 +21,8 @@ builder.Host.UseSerilog((context, services, configuration) => configuration
     .Enrich.WithProperty("Service", "Order")
     .WriteTo.Console());
 
+builder.AddServiceDefaults();
+
 const string serviceName = "Order.Api";
 
 builder.Services.AddOpenTelemetry()
@@ -41,6 +43,8 @@ builder.Services.AddOrderApplication();
 builder.Services.AddOrderInfrastructure(builder.Configuration);
 
 var app = builder.Build();
+
+app.MapDefaultEndpoints();
 
 app.UseSerilogRequestLogging();
 

@@ -19,6 +19,8 @@ builder.Host.UseSerilog((context, services, configuration) => configuration
     .Enrich.WithProperty("Service", "Catalog")
     .WriteTo.Console());
 
+builder.AddServiceDefaults();
+
 const string serviceName = "Catalog.Api";
 
 builder.Services.AddOpenTelemetry()
@@ -40,6 +42,8 @@ builder.Services.AddCatalogApplication();
 builder.Services.AddCatalogInfrastructure(builder.Configuration);
 
 var app = builder.Build();
+
+app.MapDefaultEndpoints();
 
 app.UseSerilogRequestLogging();
 

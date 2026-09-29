@@ -4,6 +4,7 @@
     <ProjectReference Include="..\Cart.Application\Cart.Application.csproj" />
     <ProjectReference Include="..\Cart.Domain\Cart.Domain.csproj" />
     <ProjectReference Include="..\Cart.Infrastructure\Cart.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\Aspire\eCommerce.ServiceDefaults\eCommerce.ServiceDefaults.csproj" />
   </ItemGroup>
 
   <ItemGroup>
