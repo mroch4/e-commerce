@@ -54,5 +54,13 @@
     <Project Path="src/Services/Payment/Payment.Tests.Unit/Payment.Tests.Unit.csproj" />
     <Project Path="src/Services/Payment/Payment.Tests.Architecture/Payment.Tests.Architecture.csproj" />
   </Folder>
+  <Folder Name="/src/Services/Search/">
+    <Project Path="src/Services/Search/Search.Api/Search.Api.csproj" />
+    <Project Path="src/Services/Search/Search.Application/Search.Application.csproj" />
+    <Project Path="src/Services/Search/Search.Domain/Search.Domain.csproj" />
+    <Project Path="src/Services/Search/Search.Infrastructure/Search.Infrastructure.csproj" />
+    <Project Path="src/Services/Search/Search.Tests.Architecture/Search.Tests.Architecture.csproj" />
+    <Project Path="src/Services/Search/Search.Tests.Unit/Search.Tests.Unit.csproj" />
+  </Folder>
 </Solution>
 

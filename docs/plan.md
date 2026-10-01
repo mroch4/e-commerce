@@ -45,14 +45,14 @@ scoping conversation when each step is reached.
 | 13  | Add end-to-end observability (Serilog correlation/trace IDs, OpenTelemetry tracing)                                                                                            | ✅ Completed |
 | 14  | Scaffold Shipping/Delivery service (async workflows, state machines)                                                                                                           | ⏸️ Deferred |
 | 15  | Scaffold Notification service (async consumers, retries)                                                                                                                       | ⏸️ Deferred |
-| 16  | Scaffold Search service (read models, denormalization; plain-handler CQRS candidate)                                                                                           | ⏸️ Deferred |
+| 16  | Scaffold Search service (read models, denormalization; plain-handler CQRS candidate)                                                                                           | ✅ Completed |
 | 17  | Add centralized service discovery via .NET Aspire (AppHost + ServiceDefaults for Catalog/Cart/Inventory/Order)                                                                 | ✅ Completed |
 
 ## Open Questions
 
 - Message broker for Wolverine: RabbitMQ selected in Docker Compose skeleton (step 2); confirm this is final.
-- Which service uses Dapper vs EF Core, and which uses plain handlers vs MediatR — not yet assigned (candidates:
-  Inventory for Dapper, Search for plain handlers).
+- ~~Which service uses Dapper vs EF Core, and which uses plain handlers vs MediatR~~ — resolved by step 16: Search
+  uses Dapper (read-model repository) and plain-handler CQRS (no MediatR); all other services use EF Core + MediatR.
 - Fate of a future default/sample project — none currently exists; the original template project was removed in
   step 1.
 - Aspire AppHost currently runs with `AspireUseCliBundle=false` since the Aspire CLI bundle could not be
@@ -69,3 +69,8 @@ scoping conversation when each step is reached.
   dispatched message's trace isn't a child of the original HTTP request's trace unless the outbox row persists a
   `traceparent` captured at write-time — left as a follow-up since it needs a schema change in Order/Payment's Outbox
   tables. Viewing traces end-to-end currently relies on the Aspire Dashboard (no external Jaeger/Seq added).
+- Step 16: Search service was scaffolded on disk ahead of plan tracking and had not yet been wired into
+  `eCommerce.slnx` or committed; added the six Search projects (Domain/Application/Infrastructure/Api/Tests.Unit/
+  Tests.Architecture) to the solution via `dotnet sln add`. Confirms the plain-handler CQRS candidate decision from
+  the open questions below — Search uses plain `ICommandHandler`/handler classes instead of MediatR, with Dapper for
+  the read-model repository (`SearchRepository`/`SearchDbConnectionFactory`).
