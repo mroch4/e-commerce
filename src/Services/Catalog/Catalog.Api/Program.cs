@@ -14,6 +14,7 @@ const string serviceName = "Catalog.Api";
 
 builder.AddSerilogWithTracing(serviceName);
 builder.AddServiceDefaults();
+builder.AddEcommerceMessaging();
 
 builder.Services.AddOpenTelemetry()
     .WithTracing(tracing => tracing.AddEntityFrameworkCoreInstrumentation());

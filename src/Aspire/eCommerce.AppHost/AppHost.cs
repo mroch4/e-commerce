@@ -20,6 +20,8 @@ var orderApi = builder.AddProject<Projects.Order_Api>("order-api")
     .WithReference(rabbitmq);
 var paymentApi = builder.AddProject<Projects.Payment_Api>("payment-api")
     .WithReference(rabbitmq);
+var searchApi = builder.AddProject<Projects.Search_Api>("search-api")
+    .WithReference(rabbitmq);
 
 builder.AddProject<Projects.eCommerce_Client>("client")
     .WithReference(catalogApi)
@@ -27,6 +29,7 @@ builder.AddProject<Projects.eCommerce_Client>("client")
     .WithReference(inventoryApi)
     .WithReference(orderApi)
     .WithReference(paymentApi)
+    .WithReference(searchApi)
     .WithExternalHttpEndpoints();
 
 builder.Build().Run();

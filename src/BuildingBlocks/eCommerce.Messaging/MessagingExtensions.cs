@@ -18,6 +18,15 @@ public static class MessagingExtensions
 
     public static IHostApplicationBuilder AddEcommerceMessaging(this IHostApplicationBuilder builder)
     {
+        // In integration tests (WebApplicationFactory hosts running under the "Testing" environment)
+        // there's no RabbitMQ broker available, so Wolverine is configured with no external
+        // transport instead of failing host startup trying to connect.
+        if (builder.Environment.IsEnvironment("Testing"))
+        {
+            builder.UseWolverine(_ => { });
+            return builder;
+        }
+
         var connectionString = builder.Configuration.GetConnectionString("RabbitMq")
             ?? "amqp://guest:guest@localhost:5672";
 

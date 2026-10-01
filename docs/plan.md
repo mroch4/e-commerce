@@ -74,3 +74,13 @@ scoping conversation when each step is reached.
   Tests.Architecture) to the solution via `dotnet sln add`. Confirms the plain-handler CQRS candidate decision from
   the open questions below — Search uses plain `ICommandHandler`/handler classes instead of MediatR, with Dapper for
   the read-model repository (`SearchRepository`/`SearchDbConnectionFactory`).
+- Step 16 (follow-up): Search was only in the solution file, not actually running or receiving data — it had no
+  Aspire AppHost entry, no Client reference, and no messaging. Fixed: `eCommerce.AppHost` now starts `search-api`
+  (with a RabbitMq reference) and the Client references it; Catalog gained an Outbox (`Catalog.Infrastructure.Outbox`,
+  mirroring Order's `DomainEventsToOutboxInterceptor`/`EfOutboxStore`, plus a hand-authored `AddOutboxMessages`
+  migration since the local `dotnet-ef` tool crashes with a Roslyn/VB-workspace version conflict in this
+  environment) and now raises `ProductUpserted`/`ProductRemoved` domain events on create/update/activate/deactivate,
+  published as `ProductUpsertedIntegrationEvent`/`ProductRemovedFromCatalogIntegrationEvent` via
+  `eCommerce.Messaging`. Search.Api consumes both via new Wolverine handlers under `Search.Api/Messaging/`, calling
+  its existing `IndexProductCommand`/`RemoveFromIndexCommand` handlers. Search is now fully wired end-to-end;
+  `InStock` is temporarily sourced from `Product.IsActive` until Inventory is integrated with Search.

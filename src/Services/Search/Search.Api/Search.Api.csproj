@@ -5,6 +5,8 @@
     <ProjectReference Include="..\Search.Domain\Search.Domain.csproj" />
     <ProjectReference Include="..\Search.Infrastructure\Search.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\Aspire\eCommerce.ServiceDefaults\eCommerce.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\eCommerce.Messaging\eCommerce.Messaging.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\eCommerce.Contracts\eCommerce.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>
