@@ -15,7 +15,6 @@ const string serviceName = "Search.Api";
 builder.AddSerilogWithTracing(serviceName);
 builder.AddServiceDefaults();
 builder.AddEcommerceMessaging();
-builder.AddEcommerceMessaging();
 
 builder.Services.AddOpenApi();
 
