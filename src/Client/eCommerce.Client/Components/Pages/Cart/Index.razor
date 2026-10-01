@@ -1,0 +1,162 @@
+@page "/cart"
+@rendermode InteractiveServer
+@inject CartState CartState
+@inject OrderApiClient OrderApiClient
+@inject NavigationManager NavigationManager
+
+<PageTitle>Your cart</PageTitle>
+
+<h1>Your cart</h1>
+
+@if (_errorMessage is not null)
+{
+    <div class="alert alert-danger">@_errorMessage</div>
+}
+
+@if (_isLoading)
+{
+    <p><em>Loading...</em></p>
+}
+else if (_cart is null || _cart.Items.Count == 0)
+{
+    <p><em>Your cart is empty.</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Unit price</th>
+                <th>Quantity</th>
+                <th>Line total</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in _cart.Items)
+            {
+                <tr>
+                    <td>@item.ProductName</td>
+                    <td>@item.UnitPrice.ToString("C")</td>
+                    <td style="width: 8rem;">
+                        <input type="number" min="1" class="form-control" value="@item.Quantity"
+                               @onchange="e => UpdateQuantityAsync(item.ProductId, e.Value)" />
+                    </td>
+                    <td>@((item.UnitPrice * item.Quantity).ToString("C"))</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-danger" @onclick="() => RemoveItemAsync(item.ProductId)">Remove</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="d-flex justify-content-between align-items-center">
+        <h4>Total: @(_cart.Items.Sum(i => i.UnitPrice * i.Quantity).ToString("C"))</h4>
+        <div>
+            <button class="btn btn-outline-secondary" @onclick="ClearCartAsync">Clear cart</button>
+            <button class="btn btn-success" @onclick="CheckoutAsync" disabled="@_isCheckingOut">Checkout</button>
+        </div>
+    </div>
+}
+
+@code {
+    private CartDto? _cart;
+    private bool _isLoading = true;
+    private bool _isCheckingOut;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _isLoading = true;
+        try
+        {
+            _cart = await CartState.RefreshAsync();
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Unable to load cart.";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task UpdateQuantityAsync(Guid productId, object? value)
+    {
+        if (value is not string stringValue || !int.TryParse(stringValue, out var quantity) || quantity < 1)
+        {
+            return;
+        }
+
+        try
+        {
+            await CartState.UpdateQuantityAsync(productId, quantity);
+            _cart = CartState.Cart;
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Unable to update item quantity.";
+        }
+    }
+
+    private async Task RemoveItemAsync(Guid productId)
+    {
+        try
+        {
+            await CartState.RemoveItemAsync(productId);
+            _cart = CartState.Cart;
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Unable to remove item.";
+        }
+    }
+
+    private async Task ClearCartAsync()
+    {
+        try
+        {
+            await CartState.ClearAsync();
+            _cart = CartState.Cart;
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Unable to clear cart.";
+        }
+    }
+
+    private async Task CheckoutAsync()
+    {
+        if (_cart is null || _cart.Items.Count == 0)
+        {
+            return;
+        }
+
+        _isCheckingOut = true;
+        try
+        {
+            var lines = _cart.Items
+                .Select(i => new OrderLineDto(i.ProductId, i.ProductName, i.Quantity, i.UnitPrice, "USD"))
+                .ToList();
+            var orderId = await OrderApiClient.PlaceOrderAsync(new PlaceOrderCommand(CartState.CartId, lines));
+            await CartState.ClearAsync();
+            NavigationManager.NavigateTo($"/orders/{orderId}");
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Unable to place order. Please try again.";
+        }
+        finally
+        {
+            _isCheckingOut = false;
+        }
+    }
+}

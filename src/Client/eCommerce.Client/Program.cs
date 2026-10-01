@@ -1,4 +1,5 @@
 using eCommerce.Client.Components;
+using eCommerce.Client.Services;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,6 +10,19 @@ builder.AddServiceDefaults();
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+builder.Services.AddHttpClient<CatalogApiClient>(client =>
+    client.BaseAddress = new Uri("https+http://catalog-api"));
+builder.Services.AddHttpClient<SearchApiClient>(client =>
+    client.BaseAddress = new Uri("https+http://search-api"));
+builder.Services.AddHttpClient<CartApiClient>(client =>
+    client.BaseAddress = new Uri("https+http://cart-api"));
+builder.Services.AddHttpClient<OrderApiClient>(client =>
+    client.BaseAddress = new Uri("https+http://order-api"));
+builder.Services.AddHttpClient<PaymentApiClient>(client =>
+    client.BaseAddress = new Uri("https+http://payment-api"));
+
+builder.Services.AddScoped<CartState>();
 
 var app = builder.Build();
 

@@ -1,0 +1,141 @@
+@page "/products"
+@rendermode InteractiveServer
+@inject CatalogApiClient CatalogApiClient
+@inject SearchApiClient SearchApiClient
+@inject CartState CartState
+@inject NavigationManager NavigationManager
+
+<PageTitle>Products</PageTitle>
+
+<h1>Products</h1>
+
+<div class="row g-2 mb-3">
+    <div class="col-auto">
+        <input class="form-control" placeholder="Search products..." @bind="_searchTerm" @bind:event="oninput" @onkeyup="OnSearchKeyUpAsync" />
+    </div>
+    <div class="col-auto">
+        <select class="form-select" @bind="_selectedCategoryId">
+            <option value="">All categories</option>
+            @foreach (var category in _categories)
+            {
+                <option value="@category.Id">@category.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-primary" @onclick="LoadAsync">Filter</button>
+    </div>
+</div>
+
+@if (_errorMessage is not null)
+{
+    <div class="alert alert-danger">@_errorMessage</div>
+}
+
+@if (_isLoading)
+{
+    <p><em>Loading...</em></p>
+}
+else if (_products.Count == 0)
+{
+    <p><em>No products found.</em></p>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+        @foreach (var product in _products)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">@product.Name</h5>
+                        <p class="card-text">@product.Description</p>
+                        <p class="card-text fw-bold">@product.Price.ToString("C")</p>
+                    </div>
+                    <div class="card-footer d-flex justify-content-between">
+                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => GoToDetails(product.Id)">Details</button>
+                        <button class="btn btn-sm btn-primary" @onclick="() => AddToCartAsync(product)">Add to cart</button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private IReadOnlyList<ProductDto> _products = [];
+    private IReadOnlyList<CategoryDto> _categories = [];
+    private string _searchTerm = string.Empty;
+    private string _selectedCategoryId = string.Empty;
+    private bool _isLoading = true;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _categories = await CatalogApiClient.GetCategoriesAsync();
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Unable to load categories.";
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task OnSearchKeyUpAsync(KeyboardEventArgs args)
+    {
+        if (args.Key == "Enter")
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        _isLoading = true;
+        _errorMessage = null;
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(_searchTerm))
+            {
+                var results = await SearchApiClient.SearchAsync(_searchTerm);
+                _products = results.Select(r => new ProductDto(
+                    r.ProductId, r.Name, r.Description, r.Price, string.Empty,
+                    Guid.Empty, r.InStock, r.UpdatedAt, r.UpdatedAt)).ToList();
+            }
+            else
+            {
+                Guid? categoryId = Guid.TryParse(_selectedCategoryId, out var id) ? id : null;
+                _products = await CatalogApiClient.GetProductsAsync(categoryId);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Unable to load products. Please try again later.";
+            _products = [];
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task AddToCartAsync(ProductDto product)
+    {
+        try
+        {
+            await CartState.AddItemAsync(product.Id, product.Name, product.Price, 1);
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Unable to add item to cart.";
+        }
+    }
+
+    private void GoToDetails(Guid productId)
+    {
+        NavigationManager.NavigateTo($"/products/{productId}");
+    }
+}

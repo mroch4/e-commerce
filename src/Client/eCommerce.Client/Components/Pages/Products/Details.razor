@@ -1,0 +1,85 @@
+@page "/products/{ProductId:guid}"
+@rendermode InteractiveServer
+@inject CatalogApiClient CatalogApiClient
+@inject CartState CartState
+@inject NavigationManager NavigationManager
+
+<PageTitle>Product details</PageTitle>
+
+@if (_isLoading)
+{
+    <p><em>Loading...</em></p>
+}
+else if (_product is null)
+{
+    <div class="alert alert-warning">Product not found.</div>
+}
+else
+{
+    <h1>@_product.Name</h1>
+    <p>@_product.Description</p>
+    <p class="fw-bold fs-4">@_product.Price.ToString("C")</p>
+    <p class="text-muted">SKU: @_product.Sku</p>
+
+    <div class="d-flex align-items-center gap-2 mb-3">
+        <label for="quantity" class="form-label mb-0">Quantity</label>
+        <input id="quantity" type="number" min="1" class="form-control" style="width: 6rem;" @bind="_quantity" />
+    </div>
+
+    <button class="btn btn-primary" @onclick="AddToCartAsync">Add to cart</button>
+    <button class="btn btn-outline-secondary" @onclick="GoBack">Back to products</button>
+}
+
+@if (_errorMessage is not null)
+{
+    <div class="alert alert-danger mt-3">@_errorMessage</div>
+}
+
+@code {
+    [Parameter]
+    public Guid ProductId { get; set; }
+
+    private ProductDto? _product;
+    private bool _isLoading = true;
+    private int _quantity = 1;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _product = await CatalogApiClient.GetProductAsync(ProductId);
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Unable to load product.";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task AddToCartAsync()
+    {
+        if (_product is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await CartState.AddItemAsync(_product.Id, _product.Name, _product.Price, _quantity);
+            NavigationManager.NavigateTo("/cart");
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Unable to add item to cart.";
+        }
+    }
+
+    private void GoBack()
+    {
+        NavigationManager.NavigateTo("/products");
+    }
+}

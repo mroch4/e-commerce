@@ -1,0 +1,140 @@
+@page "/orders/{OrderId:guid}"
+@rendermode InteractiveServer
+@inject OrderApiClient OrderApiClient
+@inject PaymentApiClient PaymentApiClient
+
+<PageTitle>Order confirmation</PageTitle>
+
+@if (_isLoading)
+{
+    <p><em>Loading...</em></p>
+}
+else if (_order is null)
+{
+    <div class="alert alert-warning">Order not found.</div>
+}
+else
+{
+    <h1>Order confirmation</h1>
+    <p>Order <strong>@_order.Id</strong> — status: <span class="badge bg-info text-dark">@_order.Status</span></p>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Unit price</th>
+                <th>Line total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var line in _order.Lines)
+            {
+                <tr>
+                    <td>@line.ProductName</td>
+                    <td>@line.Quantity</td>
+                    <td>@line.UnitPrice.ToString("C")</td>
+                    <td>@((line.UnitPrice * line.Quantity).ToString("C"))</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h4>Total: @_order.TotalAmount.ToString("C")</h4>
+
+    @if (_order.Status == OrderStatus.Pending)
+    {
+        <button class="btn btn-primary me-2" @onclick="ConfirmOrderAsync" disabled="@_isBusy">Confirm order</button>
+    }
+    @if (_order.Status is OrderStatus.Pending or OrderStatus.Confirmed)
+    {
+        <button class="btn btn-success" @onclick="PayAsync" disabled="@_isBusy">Pay now</button>
+    }
+}
+
+@if (_errorMessage is not null)
+{
+    <div class="alert alert-danger mt-3">@_errorMessage</div>
+}
+
+@if (_infoMessage is not null)
+{
+    <div class="alert alert-success mt-3">@_infoMessage</div>
+}
+
+@code {
+    [Parameter]
+    public Guid OrderId { get; set; }
+
+    private OrderDto? _order;
+    private bool _isLoading = true;
+    private bool _isBusy;
+    private string? _errorMessage;
+    private string? _infoMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _isLoading = true;
+        try
+        {
+            _order = await OrderApiClient.GetOrderAsync(OrderId);
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Unable to load order.";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task ConfirmOrderAsync()
+    {
+        _isBusy = true;
+        try
+        {
+            await OrderApiClient.ConfirmOrderAsync(OrderId);
+            _infoMessage = "Order confirmed.";
+            await LoadAsync();
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Unable to confirm order.";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private async Task PayAsync()
+    {
+        if (_order is null)
+        {
+            return;
+        }
+
+        _isBusy = true;
+        try
+        {
+            await PaymentApiClient.InitiatePaymentAsync(new InitiatePaymentCommand(
+                _order.Id, _order.TotalAmount, _order.Currency, Guid.NewGuid().ToString()));
+            _infoMessage = "Payment initiated.";
+            await LoadAsync();
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Unable to process payment.";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+}
