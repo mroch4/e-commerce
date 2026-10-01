@@ -21,4 +21,12 @@ var orderApi = builder.AddProject<Projects.Order_Api>("order-api")
 var paymentApi = builder.AddProject<Projects.Payment_Api>("payment-api")
     .WithReference(rabbitmq);
 
+builder.AddProject<Projects.eCommerce_Client>("client")
+    .WithReference(catalogApi)
+    .WithReference(cartApi)
+    .WithReference(inventoryApi)
+    .WithReference(orderApi)
+    .WithReference(paymentApi)
+    .WithExternalHttpEndpoints();
+
 builder.Build().Run();

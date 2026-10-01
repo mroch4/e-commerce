@@ -40,8 +40,8 @@ scoping conversation when each step is reached.
 | 8   | Scaffold Inventory service (optimistic concurrency; Dapper candidate)                                                                                                          | ✅ Completed |
 | 9   | Scaffold Order service (aggregates, CQRS, domain events, Outbox)                                                                                                               | ✅ Completed |
 | 10  | Scaffold Payment service (saga, idempotency, external-service simulation)                                                                                                      | ✅ Completed |
-| 11  | Wire cross-service async messaging (Wolverine + broker + Outbox consistently)                                                                                                  | ⏳ Pending   |
-| 12  | Scaffold Client (Blazor Web App)                                                                                                                                               | ⏳ Pending   |
+| 11  | Wire cross-service async messaging (Wolverine + broker + Outbox consistently)                                                                                                  | ✅ Completed   |
+| 12  | Scaffold Client (Blazor Web App)                                                                                                                                               | ✅ Completed |
 | 13  | Add end-to-end observability (Serilog correlation/trace IDs, OpenTelemetry tracing)                                                                                            | ⏳ Pending   |
 | 14  | Scaffold Shipping/Delivery service (async workflows, state machines)                                                                                                           | ⏸️ Deferred |
 | 15  | Scaffold Notification service (async consumers, retries)                                                                                                                       | ⏸️ Deferred |
