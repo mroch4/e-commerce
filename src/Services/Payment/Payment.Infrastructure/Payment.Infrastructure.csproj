@@ -3,6 +3,8 @@
   <ItemGroup>
     <ProjectReference Include="..\Payment.Application\Payment.Application.csproj" />
     <ProjectReference Include="..\Payment.Domain\Payment.Domain.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\eCommerce.Messaging\eCommerce.Messaging.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\eCommerce.Contracts\eCommerce.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

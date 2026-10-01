@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using eCommerce.Messaging.Outbox;
 using Order.Application.Common.Interfaces;
 using Order.Infrastructure.Outbox;
 using Order.Infrastructure.Persistence;
@@ -25,6 +26,7 @@ public static class DependencyInjection
 
         services.AddScoped<IOrderDbContext>(sp => sp.GetRequiredService<OrderDbContext>());
         services.AddScoped<IOrderRepository, OrderRepository>();
+        services.AddScoped<IOutboxStore, EfOutboxStore>();
 
         return services;
     }

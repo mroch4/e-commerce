@@ -39,13 +39,13 @@ scoping conversation when each step is reached.
 | 7   | Scaffold Cart service                                                                                                                                                          | ✅ Completed |
 | 8   | Scaffold Inventory service (optimistic concurrency; Dapper candidate)                                                                                                          | ✅ Completed |
 | 9   | Scaffold Order service (aggregates, CQRS, domain events, Outbox)                                                                                                               | ✅ Completed |
-| 10  | Scaffold Payment service (saga, idempotency, external-service simulation)                                                                                                      | ⏳ Pending   |
-| 11  | Scaffold Shipping/Delivery service (async workflows, state machines)                                                                                                           | ⏳ Pending   |
-| 12  | Scaffold Notification service (async consumers, retries)                                                                                                                       | ⏳ Pending   |
-| 13  | Scaffold Search service (read models, denormalization; plain-handler CQRS candidate)                                                                                           | ⏳ Pending   |
-| 14  | Scaffold Client (Blazor Web App)                                                                                                                                               | ⏳ Pending   |
-| 15  | Wire cross-service async messaging (Wolverine + broker + Outbox consistently)                                                                                                  | ⏳ Pending   |
-| 16  | Add end-to-end observability (Serilog correlation/trace IDs, OpenTelemetry tracing)                                                                                            | ⏳ Pending   |
+| 10  | Scaffold Payment service (saga, idempotency, external-service simulation)                                                                                                      | ✅ Completed |
+| 11  | Wire cross-service async messaging (Wolverine + broker + Outbox consistently)                                                                                                  | ⏳ Pending   |
+| 12  | Scaffold Client (Blazor Web App)                                                                                                                                               | ⏳ Pending   |
+| 13  | Add end-to-end observability (Serilog correlation/trace IDs, OpenTelemetry tracing)                                                                                            | ⏳ Pending   |
+| 14  | Scaffold Shipping/Delivery service (async workflows, state machines)                                                                                                           | ⏸️ Deferred |
+| 15  | Scaffold Notification service (async consumers, retries)                                                                                                                       | ⏸️ Deferred |
+| 16  | Scaffold Search service (read models, denormalization; plain-handler CQRS candidate)                                                                                           | ⏸️ Deferred |
 | 17  | Add centralized service discovery via .NET Aspire (AppHost + ServiceDefaults for Catalog/Cart/Inventory/Order)                                                                 | ✅ Completed |
 
 ## Open Questions
@@ -58,3 +58,7 @@ scoping conversation when each step is reached.
 - Aspire AppHost currently runs with `AspireUseCliBundle=false` since the Aspire CLI bundle could not be
   auto-provisioned in this environment (offline/network-restricted). Revisit once the CLI can be installed
   (`https://get.aspire.dev`) to regain full dashboard/DCP features.
+- Reordered after step 10: async messaging (11), Client (12), and observability (13) were moved ahead of
+  Shipping/Notification/Search (now 14–16, deferred) to get an end-to-end demoable slice (Catalog/Cart/Inventory/
+  Order/Payment + messaging + UI + tracing) sooner. Step 11's messaging wiring will initially only have Order's and
+  Payment's Outbox to dispatch from — a fuller saga chain arrives once 14–16 are picked back up.

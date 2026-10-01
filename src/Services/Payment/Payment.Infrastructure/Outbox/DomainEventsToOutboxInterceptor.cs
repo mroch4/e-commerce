@@ -1,6 +1,8 @@
 using System.Text.Json;
+using eCommerce.Contracts.IntegrationEvents;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Payment.Domain.Events;
 
 namespace Payment.Infrastructure.Outbox;
 
@@ -39,17 +41,39 @@ public sealed class DomainEventsToOutboxInterceptor : SaveChangesInterceptor
         if (aggregates.Count == 0)
             return;
 
-        var outboxMessages = aggregates.SelectMany(payment => payment.DomainEvents.Select(domainEvent => new OutboxMessage
-        {
-            Id = Guid.NewGuid(),
-            OccurredOnUtc = domainEvent.OccurredOnUtc,
-            Type = domainEvent.GetType().AssemblyQualifiedName!,
-            Content = JsonSerializer.Serialize(domainEvent, domainEvent.GetType())
-        }));
+        var outboxMessages = aggregates
+            .SelectMany(payment => payment.DomainEvents.Select(domainEvent => MapToIntegrationEvent(payment, domainEvent)))
+            .OfType<IIntegrationEvent>()
+            .Select(integrationEvent => new OutboxMessage
+            {
+                Id = Guid.NewGuid(),
+                OccurredOnUtc = integrationEvent.OccurredOnUtc,
+                Type = integrationEvent.GetType().AssemblyQualifiedName!,
+                Content = JsonSerializer.Serialize(integrationEvent, integrationEvent.GetType())
+            });
 
         context.Set<OutboxMessage>().AddRange(outboxMessages);
 
         foreach (var payment in aggregates)
             payment.ClearDomainEvents();
+    }
+
+    private static IIntegrationEvent? MapToIntegrationEvent(Payment.Domain.Entities.Payment payment, Payment.Domain.Common.IDomainEvent domainEvent)
+    {
+        return domainEvent switch
+        {
+            PaymentCaptured captured => new PaymentCapturedIntegrationEvent(
+                Guid.NewGuid(),
+                domainEvent.OccurredOnUtc,
+                captured.PaymentId.Value,
+                payment.OrderId.Value),
+            PaymentFailed failed => new PaymentFailedIntegrationEvent(
+                Guid.NewGuid(),
+                domainEvent.OccurredOnUtc,
+                failed.PaymentId.Value,
+                payment.OrderId.Value,
+                failed.Reason),
+            _ => null
+        };
     }
 }

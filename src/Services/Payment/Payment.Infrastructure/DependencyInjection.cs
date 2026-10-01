@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using eCommerce.Messaging.Outbox;
 using Payment.Application.Common.Interfaces;
 using Payment.Infrastructure.Gateway;
 using Payment.Infrastructure.Outbox;
@@ -27,6 +28,7 @@ public static class DependencyInjection
         services.AddScoped<IPaymentDbContext>(sp => sp.GetRequiredService<PaymentDbContext>());
         services.AddScoped<IPaymentRepository, PaymentRepository>();
         services.AddSingleton<IPaymentGatewayClient, FakePaymentGatewayClient>();
+        services.AddScoped<IOutboxStore, EfOutboxStore>();
 
         return services;
     }

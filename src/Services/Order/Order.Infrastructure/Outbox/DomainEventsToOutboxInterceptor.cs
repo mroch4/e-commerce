@@ -1,13 +1,18 @@
 using System.Text.Json;
+using eCommerce.Contracts.IntegrationEvents;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Order.Domain.Events;
 
 namespace Order.Infrastructure.Outbox;
 
 /// <summary>
-/// Collects domain events raised by tracked <see cref="Order.Domain.Entities.Order"/> aggregates
-/// and writes them as <see cref="OutboxMessage"/> rows in the same <c>SaveChanges</c> transaction,
-/// then clears the events off the aggregate so they aren't re-published on the next save.
+/// Collects cross-service-relevant domain events raised by tracked
+/// <see cref="Order.Domain.Entities.Order"/> aggregates, maps them to <see cref="IIntegrationEvent"/>s
+/// (see eCommerce.Contracts), and writes them as <see cref="OutboxMessage"/> rows in the same
+/// <c>SaveChanges</c> transaction, then clears the events off the aggregate so they aren't
+/// re-published on the next save. Domain events with no external consumers (OrderConfirmed,
+/// OrderShipped, etc.) are intentionally left un-published.
 /// </summary>
 public sealed class DomainEventsToOutboxInterceptor : SaveChangesInterceptor
 {
@@ -39,17 +44,35 @@ public sealed class DomainEventsToOutboxInterceptor : SaveChangesInterceptor
         if (aggregates.Count == 0)
             return;
 
-        var outboxMessages = aggregates.SelectMany(order => order.DomainEvents.Select(domainEvent => new OutboxMessage
-        {
-            Id = Guid.NewGuid(),
-            OccurredOnUtc = domainEvent.OccurredOnUtc,
-            Type = domainEvent.GetType().AssemblyQualifiedName!,
-            Content = JsonSerializer.Serialize(domainEvent, domainEvent.GetType())
-        }));
+        var outboxMessages = aggregates
+            .SelectMany(order => order.DomainEvents.Select(domainEvent => MapToIntegrationEvent(order, domainEvent)))
+            .OfType<IIntegrationEvent>()
+            .Select(integrationEvent => new OutboxMessage
+            {
+                Id = Guid.NewGuid(),
+                OccurredOnUtc = integrationEvent.OccurredOnUtc,
+                Type = integrationEvent.GetType().AssemblyQualifiedName!,
+                Content = JsonSerializer.Serialize(integrationEvent, integrationEvent.GetType())
+            });
 
         context.Set<OutboxMessage>().AddRange(outboxMessages);
 
         foreach (var order in aggregates)
             order.ClearDomainEvents();
+    }
+
+    private static IIntegrationEvent? MapToIntegrationEvent(Order.Domain.Entities.Order order, Order.Domain.Common.IDomainEvent domainEvent)
+    {
+        return domainEvent switch
+        {
+            OrderPlaced placed => new OrderPlacedIntegrationEvent(
+                Guid.NewGuid(),
+                domainEvent.OccurredOnUtc,
+                placed.OrderId.Value,
+                placed.CustomerId.Value,
+                order.Total.Amount,
+                order.Total.Currency),
+            _ => null
+        };
     }
 }

@@ -4,6 +4,10 @@
     <Project Path="src/Aspire/eCommerce.AppHost/eCommerce.AppHost.csproj" />
     <Project Path="src/Aspire/eCommerce.ServiceDefaults/eCommerce.ServiceDefaults.csproj" />
   </Folder>
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/eCommerce.Contracts/eCommerce.Contracts.csproj" />
+    <Project Path="src/BuildingBlocks/eCommerce.Messaging/eCommerce.Messaging.csproj" />
+  </Folder>
   <Folder Name="/src/Services/" />
   <Folder Name="/src/Services/Catalog/">
     <Project Path="src/Services/Catalog/Catalog.Api/Catalog.Api.csproj" />

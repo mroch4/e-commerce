@@ -5,6 +5,8 @@
     <ProjectReference Include="..\Payment.Domain\Payment.Domain.csproj" />
     <ProjectReference Include="..\Payment.Infrastructure\Payment.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\Aspire\eCommerce.ServiceDefaults\eCommerce.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\eCommerce.Messaging\eCommerce.Messaging.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\eCommerce.Contracts\eCommerce.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -21,4 +21,8 @@
     <ProjectReference Include="..\..\Services\Payment\Payment.Api\Payment.Api.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.RabbitMQ" Version="13.5.4" />
+  </ItemGroup>
+
 </Project>
