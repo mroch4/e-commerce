@@ -69,18 +69,10 @@ scoping conversation when each step is reached.
   dispatched message's trace isn't a child of the original HTTP request's trace unless the outbox row persists a
   `traceparent` captured at write-time — left as a follow-up since it needs a schema change in Order/Payment's Outbox
   tables. Viewing traces end-to-end currently relies on the Aspire Dashboard (no external Jaeger/Seq added).
-- Step 16: Search service was scaffolded on disk ahead of plan tracking and had not yet been wired into
-  `eCommerce.slnx` or committed; added the six Search projects (Domain/Application/Infrastructure/Api/Tests.Unit/
-  Tests.Architecture) to the solution via `dotnet sln add`. Confirms the plain-handler CQRS candidate decision from
-  the open questions below — Search uses plain `ICommandHandler`/handler classes instead of MediatR, with Dapper for
-  the read-model repository (`SearchRepository`/`SearchDbConnectionFactory`).
-- Step 16 (follow-up): Search was only in the solution file, not actually running or receiving data — it had no
-  Aspire AppHost entry, no Client reference, and no messaging. Fixed: `eCommerce.AppHost` now starts `search-api`
-  (with a RabbitMq reference) and the Client references it; Catalog gained an Outbox (`Catalog.Infrastructure.Outbox`,
-  mirroring Order's `DomainEventsToOutboxInterceptor`/`EfOutboxStore`, plus a hand-authored `AddOutboxMessages`
-  migration since the local `dotnet-ef` tool crashes with a Roslyn/VB-workspace version conflict in this
-  environment) and now raises `ProductUpserted`/`ProductRemoved` domain events on create/update/activate/deactivate,
-  published as `ProductUpsertedIntegrationEvent`/`ProductRemovedFromCatalogIntegrationEvent` via
-  `eCommerce.Messaging`. Search.Api consumes both via new Wolverine handlers under `Search.Api/Messaging/`, calling
-  its existing `IndexProductCommand`/`RemoveFromIndexCommand` handlers. Search is now fully wired end-to-end;
-  `InStock` is temporarily sourced from `Product.IsActive` until Inventory is integrated with Search.
+- Step 16: Search service (Domain/Application/Infrastructure/Api/Tests.Unit/Tests.Architecture) is fully wired:
+  added to `eCommerce.slnx`, started by `eCommerce.AppHost` (with RabbitMq reference) and referenced by Client, and
+  connected to Catalog via messaging — Catalog raises `ProductUpserted`/`ProductRemoved` domain events (own Outbox,
+  mirroring Order's pattern) published as integration events, which Search's Wolverine handlers consume to call its
+  existing `IndexProductCommand`/`RemoveFromIndexCommand` handlers. Uses plain `ICommandHandler`/handler classes (no
+  MediatR) with Dapper for the read-model repository. Known gap: `InStock` is sourced from `Product.IsActive` until
+  Inventory is integrated with Search.
