@@ -34,31 +34,59 @@
 
 @if (_isLoading)
 {
-    <p><em>Loading...</em></p>
+    <div class="d-flex align-items-center gap-2">
+        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+        <span><em>Loading products...</em></span>
+    </div>
 }
 else if (_products.Count == 0)
 {
-    <p><em>No products found.</em></p>
+    <div class="alert alert-secondary">No products found.</div>
 }
 else
 {
-    <div class="row row-cols-1 row-cols-md-3 g-3">
-        @foreach (var product in _products)
-        {
-            <div class="col">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <h5 class="card-title">@product.Name</h5>
-                        <p class="card-text">@product.Description</p>
-                        <p class="card-text fw-bold">@product.Price.ToString("C")</p>
-                    </div>
-                    <div class="card-footer d-flex justify-content-between">
-                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => GoToDetails(product.Id)">Details</button>
-                        <button class="btn btn-sm btn-primary" @onclick="() => AddToCartAsync(product)">Add to cart</button>
-                    </div>
-                </div>
-            </div>
-        }
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>SKU</th>
+                    <th class="text-end">Price</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var product in _products)
+                {
+                    <tr>
+                        <td class="fw-semibold">@product.Name</td>
+                        <td class="text-truncate" style="max-width: 20rem;">@product.Description</td>
+                        <td>@GetCategoryName(product.CategoryId)</td>
+                        <td><code>@product.Sku</code></td>
+                        <td class="text-end">@product.Price.ToString("C")</td>
+                        <td>
+                            @if (product.IsActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button class="btn btn-outline-secondary" @onclick="() => GoToDetails(product.Id)">Details</button>
+                                <button class="btn btn-primary" @onclick="() => AddToCartAsync(product)">Add to cart</button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
 }
 
@@ -137,5 +165,11 @@ else
     private void GoToDetails(Guid productId)
     {
         NavigationManager.NavigateTo($"/products/{productId}");
+    }
+
+    private string GetCategoryName(Guid categoryId)
+    {
+        var category = _categories.FirstOrDefault(c => c.Id == categoryId);
+        return category?.Name ?? "—";
     }
 }
