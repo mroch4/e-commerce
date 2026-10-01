@@ -20,10 +20,27 @@ public static class CartEndpoints
             return Results.Created($"/carts/{id}", new { id });
         });
 
-        group.MapGet("/{cartId:guid}", async (Guid cartId, ISender sender, CancellationToken ct) =>
+        // Manual structured logging example: ILogger<T> is resolved from DI like any other
+        // service - just add it as a parameter. Because ServiceDefaults.AddSerilogWithTracing()
+        // already enriches every log event with the current Activity's TraceId/SpanId (via
+        // Enrich.WithSpan()), these log lines automatically correlate with the HTTP request log
+        // line emitted by UseSerilogRequestLogging() and with any OpenTelemetry trace for this
+        // request - no need to pass a correlation ID manually. Always use the
+        // {PlaceholderName} message template form (never string interpolation) so values stay
+        // structured/queryable instead of being baked into the message text.
+        group.MapGet("/{cartId:guid}", async (Guid cartId, ISender sender, ILogger<Program> logger, CancellationToken ct) =>
         {
+            logger.LogInformation("Looking up cart {CartId}", cartId);
+
             var cart = await sender.Send(new GetCartByIdQuery(cartId), ct);
-            return cart is not null ? Results.Ok(cart) : Results.NotFound();
+
+            if (cart is null)
+            {
+                logger.LogWarning("Cart {CartId} was not found", cartId);
+                return Results.NotFound();
+            }
+
+            return Results.Ok(cart);
         });
 
         group.MapPost("/{cartId:guid}/items", async (Guid cartId, AddCartItemRequest request, ISender sender, CancellationToken ct) =>
