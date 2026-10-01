@@ -5,35 +5,15 @@ using Inventory.Application.Common.Interfaces;
 using Inventory.Domain.Exceptions;
 using Inventory.Infrastructure;
 using Inventory.Infrastructure.Persistence;
-using OpenTelemetry.Metrics;
-using OpenTelemetry.Resources;
-using OpenTelemetry.Trace;
 using Scalar.AspNetCore;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Host.UseSerilog((context, services, configuration) => configuration
-    .ReadFrom.Configuration(context.Configuration)
-    .ReadFrom.Services(services)
-    .Enrich.FromLogContext()
-    .Enrich.WithProperty("Service", "Inventory")
-    .WriteTo.Console());
-
-builder.AddServiceDefaults();
-
 const string serviceName = "Inventory.Api";
 
-builder.Services.AddOpenTelemetry()
-    .ConfigureResource(resource => resource.AddService(serviceName))
-    .WithTracing(tracing => tracing
-        .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddConsoleExporter())
-    .WithMetrics(metrics => metrics
-        .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddConsoleExporter());
+builder.AddSerilogWithTracing(serviceName);
+builder.AddServiceDefaults();
 
 builder.Services.AddOpenApi();
 

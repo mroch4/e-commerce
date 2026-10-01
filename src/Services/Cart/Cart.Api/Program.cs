@@ -4,36 +4,19 @@ using Cart.Infrastructure;
 using Cart.Infrastructure.Persistence;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
-using OpenTelemetry.Metrics;
-using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using Scalar.AspNetCore;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Host.UseSerilog((context, services, configuration) => configuration
-    .ReadFrom.Configuration(context.Configuration)
-    .ReadFrom.Services(services)
-    .Enrich.FromLogContext()
-    .Enrich.WithProperty("Service", "Cart")
-    .WriteTo.Console());
-
-builder.AddServiceDefaults();
-
 const string serviceName = "Cart.Api";
 
+builder.AddSerilogWithTracing(serviceName);
+builder.AddServiceDefaults();
+
 builder.Services.AddOpenTelemetry()
-    .ConfigureResource(resource => resource.AddService(serviceName))
-    .WithTracing(tracing => tracing
-        .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddEntityFrameworkCoreInstrumentation()
-        .AddConsoleExporter())
-    .WithMetrics(metrics => metrics
-        .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddConsoleExporter());
+    .WithTracing(tracing => tracing.AddEntityFrameworkCoreInstrumentation());
 
 builder.Services.AddOpenApi();
 

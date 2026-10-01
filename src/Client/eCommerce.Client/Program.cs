@@ -3,13 +3,7 @@ using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Host.UseSerilog((context, services, configuration) => configuration
-    .ReadFrom.Configuration(context.Configuration)
-    .ReadFrom.Services(services)
-    .Enrich.FromLogContext()
-    .Enrich.WithProperty("Service", "Client")
-    .WriteTo.Console());
-
+builder.AddSerilogWithTracing("Client");
 builder.AddServiceDefaults();
 
 // Add services to the container.

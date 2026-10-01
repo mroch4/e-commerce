@@ -1,8 +1,6 @@
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using OpenTelemetry.Metrics;
-using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using Order.Api.Endpoints;
 using Order.Application;
@@ -14,29 +12,14 @@ using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Host.UseSerilog((context, services, configuration) => configuration
-    .ReadFrom.Configuration(context.Configuration)
-    .ReadFrom.Services(services)
-    .Enrich.FromLogContext()
-    .Enrich.WithProperty("Service", "Order")
-    .WriteTo.Console());
+const string serviceName = "Order.Api";
 
+builder.AddSerilogWithTracing(serviceName);
 builder.AddServiceDefaults();
 builder.AddEcommerceMessaging();
 
-const string serviceName = "Order.Api";
-
 builder.Services.AddOpenTelemetry()
-    .ConfigureResource(resource => resource.AddService(serviceName))
-    .WithTracing(tracing => tracing
-        .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddEntityFrameworkCoreInstrumentation()
-        .AddConsoleExporter())
-    .WithMetrics(metrics => metrics
-        .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddConsoleExporter());
+    .WithTracing(tracing => tracing.AddEntityFrameworkCoreInstrumentation());
 
 builder.Services.AddOpenApi();
 

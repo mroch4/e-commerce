@@ -42,7 +42,7 @@ scoping conversation when each step is reached.
 | 10  | Scaffold Payment service (saga, idempotency, external-service simulation)                                                                                                      | ✅ Completed |
 | 11  | Wire cross-service async messaging (Wolverine + broker + Outbox consistently)                                                                                                  | ✅ Completed   |
 | 12  | Scaffold Client (Blazor Web App)                                                                                                                                               | ✅ Completed |
-| 13  | Add end-to-end observability (Serilog correlation/trace IDs, OpenTelemetry tracing)                                                                                            | ⏳ Pending   |
+| 13  | Add end-to-end observability (Serilog correlation/trace IDs, OpenTelemetry tracing)                                                                                            | ✅ Completed |
 | 14  | Scaffold Shipping/Delivery service (async workflows, state machines)                                                                                                           | ⏸️ Deferred |
 | 15  | Scaffold Notification service (async consumers, retries)                                                                                                                       | ⏸️ Deferred |
 | 16  | Scaffold Search service (read models, denormalization; plain-handler CQRS candidate)                                                                                           | ⏸️ Deferred |
@@ -62,3 +62,10 @@ scoping conversation when each step is reached.
   Shipping/Notification/Search (now 14–16, deferred) to get an end-to-end demoable slice (Catalog/Cart/Inventory/
   Order/Payment + messaging + UI + tracing) sooner. Step 11's messaging wiring will initially only have Order's and
   Payment's Outbox to dispatch from — a fuller saga chain arrives once 14–16 are picked back up.
+- Step 13: OpenTelemetry/Serilog setup is now centralized in `eCommerce.ServiceDefaults` (`AddSerilogWithTracing`,
+  Wolverine `ActivitySource` registration) instead of being duplicated per service; Serilog logs are enriched with
+  TraceId/SpanId via `Serilog.Enrichers.Span` so logs correlate with OpenTelemetry traces. Known limitation: the
+  Outbox dispatcher (`OutboxDispatcherBackgroundService`) publishes on a decoupled background poll loop, so a
+  dispatched message's trace isn't a child of the original HTTP request's trace unless the outbox row persists a
+  `traceparent` captured at write-time — left as a follow-up since it needs a schema change in Order/Payment's Outbox
+  tables. Viewing traces end-to-end currently relies on the Aspire Dashboard (no external Jaeger/Seq added).

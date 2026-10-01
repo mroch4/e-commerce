@@ -7,6 +7,8 @@ using Microsoft.Extensions.ServiceDiscovery;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
+using Serilog;
+using Serilog.Enrichers.Span;
 
 namespace Microsoft.Extensions.Hosting;
 
@@ -17,6 +19,31 @@ public static class Extensions
 {
     private const string HealthEndpointPath = "/health";
     private const string AlivenessEndpointPath = "/alive";
+
+    // Wolverine creates its own Activity spans (message handling, publishing) under this source
+    // name, and propagates W3C trace context through message headers automatically. Registering
+    // it here ensures those spans show up in the same distributed trace as the HTTP request that
+    // triggered them, across RabbitMQ hops.
+    private const string WolverineActivitySourceName = "Wolverine";
+
+    /// <summary>
+    /// Configures Serilog consistently across services: reads sinks/levels from configuration,
+    /// enriches with ambient LogContext properties plus the current Activity's TraceId/SpanId (so
+    /// log lines can be correlated with OpenTelemetry traces), and tags every log with the
+    /// service name.
+    /// </summary>
+    public static IHostApplicationBuilder AddSerilogWithTracing(this IHostApplicationBuilder builder, string serviceName)
+    {
+        builder.Services.AddSerilog((services, configuration) => configuration
+            .ReadFrom.Configuration(builder.Configuration)
+            .ReadFrom.Services(services)
+            .Enrich.FromLogContext()
+            .Enrich.WithSpan()
+            .Enrich.WithProperty("Service", serviceName)
+            .WriteTo.Console());
+
+        return builder;
+    }
 
     public static TBuilder AddServiceDefaults<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
@@ -62,6 +89,7 @@ public static class Extensions
             .WithTracing(tracing =>
             {
                 tracing.AddSource(builder.Environment.ApplicationName)
+                    .AddSource(WolverineActivitySourceName)
                     .AddAspNetCoreInstrumentation(tracing =>
                         // Exclude health check requests from tracing
                         tracing.Filter = context =>
