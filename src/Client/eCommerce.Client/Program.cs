@@ -12,7 +12,7 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 builder.Services.AddHttpClient<CatalogApiClient>(client =>
-    client.BaseAddress = new Uri("https+http://catalog-api"));
+    client.BaseAddress = new Uri(builder.Configuration["Services:CatalogApi"] ?? "https+http://catalog-api"));
 builder.Services.AddHttpClient<SearchApiClient>(client =>
     client.BaseAddress = new Uri("https+http://search-api"));
 builder.Services.AddHttpClient<CartApiClient>(client =>

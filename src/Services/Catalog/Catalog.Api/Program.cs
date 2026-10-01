@@ -68,6 +68,11 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
     db.Database.Migrate();
+
+    if (app.Environment.IsDevelopment())
+    {
+        await CatalogDbSeeder.SeedAsync(db);
+    }
 }
 
 app.Run();
